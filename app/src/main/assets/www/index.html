@@ -63,6 +63,27 @@ button{cursor:pointer;touch-action:manipulation}
 .detail .body h3,.detail .body h4{margin:1.25em 0 .45em;line-height:1.3}
 .detail .body h3{font-size:18px}
 .detail .body h4{font-size:16px}
+.table-scroll{overflow-x:auto;margin:0 0 1em}
+.detail table{width:100%;border-collapse:collapse;font-size:14px}
+.detail th,.detail td{padding:7px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.detail th{background:var(--panel2)}
+.author{margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);line-height:1.55}
+.author summary{cursor:pointer;font-weight:650}
+.author p{margin:8px 0 0}
+.author address{font-style:normal;color:var(--muted)}
+.image-trigger{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;padding:0;border:0;background:transparent;color:var(--gold);font:inherit}
+.image-trigger:disabled{cursor:default}
+.image-trigger:disabled .image-hint{display:none}
+.image-hint{font-size:13px;margin:0 0 10px}
+.image-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#101315;color:var(--text)}
+.image-viewer[open]{display:flex;flex-direction:column}
+.image-toolbar{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.image-scale{display:flex;flex:1;align-items:center;gap:8px;min-width:0;font-size:14px}
+.image-scale input{flex:1;min-width:60px;accent-color:var(--gold)}
+.image-scale output{min-width:3.5em;text-align:right}
+.image-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.image-canvas{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;height:max-content}
+.image-canvas img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .detail .summary{color:#e6c9a6;font-weight:600;line-height:1.5}
 .detail img{display:block;max-width:100%;max-height:320px;height:auto;object-fit:contain;border-radius:12px;margin:15px 0}
 .empty{padding:26px;text-align:center;color:var(--muted)}
@@ -97,6 +118,12 @@ button{cursor:pointer;touch-action:manipulation}
 <div class="tiles" id="tiles"></div>
 <div class="sectionhead"><h2>Недавно просмотренные</h2><small>Быстрый доступ</small></div>
 <div class="list" id="recent"></div>
+<details class="author" id="author">
+<summary>Об авторе</summary>
+<p>Автор приложения — <strong>Латуга Анвер Сайядович</strong></p>
+<p>Факультет военно-политической работы<br>Военная ордена Жукова академия войск национальной гвардии Российской Федерации</p>
+<address>latuga700@bk.ru</address>
+</details>
 </section>
 
 <section id="results" class="hide">
@@ -122,12 +149,25 @@ button{cursor:pointer;touch-action:manipulation}
 <div><h2 id="dtitle"></h2><div id="dmeta" class="eyebrow"></div></div>
 <button class="close" id="close">Закрыть ✕</button>
 </div>
+<button type="button" class="image-trigger hide" id="open-image" aria-label="Увеличить изображение" disabled>
 <img id="dimg" class="hide" alt="">
+<span class="image-hint">Увеличить</span>
+</button>
 <p id="dsummary" class="summary"></p>
 <div id="dbody" class="body"></div>
 <p><button class="filterbtn" id="dfav">☆ В избранное</button></p>
 </article>
 </div>
+
+<dialog class="image-viewer" id="image-viewer" aria-label="Просмотр изображения">
+<div class="image-toolbar">
+<label class="image-scale">Масштаб <input id="image-zoom" type="range" min="100" max="400" value="100"><output id="zoom-value" for="image-zoom">100%</output></label>
+<button type="button" class="close" id="close-image" autofocus>Закрыть</button>
+</div>
+<div class="image-stage" id="image-stage" tabindex="0">
+<div class="image-canvas"><img id="viewer-image" alt="" draggable="false"></div>
+</div>
+</dialog>
 
 <script>
 "use strict";
@@ -192,10 +232,13 @@ function cardImagePath(card){
 
 function renderDetailImage(card){
   const image=$("dimg");
+  const trigger=$("open-image");
   const original=fullImagePath(card);
   const thumbnail=cardImagePath(card);
   const firstPath=original||thumbnail;
 
+  trigger.disabled=true;
+  trigger.classList.add("hide");
   image.classList.add("hide");
   image.style.width="";
   image.removeAttribute("src");
@@ -206,39 +249,107 @@ function renderDetailImage(card){
       image.style.width=width+"px";
     }
     image.classList.remove("hide");
+    trigger.classList.remove("hide");
+    trigger.disabled=card.section!=="MEDICINE";
   };
   image.onerror=()=>{
     if(thumbnail&&image.getAttribute("src")!==thumbnail){
       image.src=thumbnail;
     }else{
+      trigger.disabled=true;
+      trigger.classList.add("hide");
       image.classList.add("hide");
     }
   };
   if(firstPath)image.src=firstPath;
 }
 
+function pipeCells(line){
+  const row=line.trim();
+  if(!row.startsWith("|")||!row.endsWith("|"))return [];
+  const cells=row.slice(1,-1).split("|").map(cell=>cell.trim());
+  return cells.length>1?cells:[];
+}
+
+function isTableDivider(cells){
+  return cells.length>0&&cells.every(cell=>/^:?-{3,}:?$/.test(cell));
+}
+
+function appendFormattedText(element,text){
+  const parts=text.split(/(\*\*[^*\n]+\*\*)/g);
+  parts.forEach((part,index)=>{
+    if(index%2===0){
+      element.appendChild(document.createTextNode(part));
+    }else{
+      const strong=document.createElement("strong");
+      strong.textContent=part.slice(2,-2);
+      element.appendChild(strong);
+    }
+  });
+}
+
+function tableStartsAt(lines,index,cells){
+  const divider=pipeCells(lines[index+1]||"");
+  return cells.length===divider.length&&isTableDivider(divider);
+}
+
+function renderTable(lines,start,headers,fragment){
+  const wrapper=document.createElement("div");
+  wrapper.className="table-scroll";
+  const table=document.createElement("table");
+  const headerRow=table.createTHead().insertRow();
+  for(const heading of headers){
+    const cell=document.createElement("th");
+    cell.scope="col";
+    appendFormattedText(cell,heading);
+    headerRow.appendChild(cell);
+  }
+
+  const body=table.createTBody();
+  let index=start+2;
+  for(;index<lines.length;index++){
+    const cells=pipeCells(lines[index]);
+    if(cells.length!==headers.length||isTableDivider(cells)||tableStartsAt(lines,index,cells))break;
+    const row=body.insertRow();
+    for(const text of cells)appendFormattedText(row.insertCell(),text);
+  }
+  wrapper.appendChild(table);
+  fragment.appendChild(wrapper);
+  return index-1;
+}
+
 function renderCardBody(body){
   const fragment=document.createDocumentFragment();
+  const lines=String(body||"").split(/\r?\n/);
   let paragraph=[];
   function appendParagraph(){
     if(!paragraph.length)return;
     const element=document.createElement("p");
-    element.textContent=paragraph.join("\n");
+    appendFormattedText(element,paragraph.join("\n"));
     fragment.appendChild(element);
     paragraph=[];
   }
 
-  for(const line of String(body||"").split(/\r?\n/)){
+  for(let index=0;index<lines.length;index++){
+    const line=lines[index];
     const heading=line.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
+    const cells=pipeCells(line);
     if(heading){
       appendParagraph();
       const element=document.createElement(heading[1].length<=2?"h3":"h4");
-      element.textContent=heading[2].replace(/[ \t]+#+[ \t]*$/,"").trim();
+      appendFormattedText(element,heading[2].replace(/[ \t]+#+[ \t]*$/,"").trim());
       fragment.appendChild(element);
-    }else if(line.trim()){
-      paragraph.push(line);
-    }else{
+    }else if(!isTableDivider(cells)&&tableStartsAt(lines,index,cells)){
       appendParagraph();
+      index=renderTable(lines,index,cells,fragment);
+    }else if(isTableDivider(cells)||!line.trim()){
+      appendParagraph();
+    }else{
+      const sourceRow=line.match(/^(\S[^|]*?:\s*)(\|.*\|)\s*$/);
+      const sourceCells=sourceRow?pipeCells(sourceRow[2]):[];
+      if(cells.length)paragraph.push(cells.join(" · "));
+      else if(sourceCells.length)paragraph.push(sourceRow[1]+sourceCells.join(" · "));
+      else paragraph.push(line);
     }
   }
   appendParagraph();
@@ -246,6 +357,7 @@ function renderCardBody(body){
   element.textContent="";
   element.appendChild(fragment);
 }
+
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,c=>({
     "&":"&amp;",
@@ -441,6 +553,7 @@ function closeCard(){
 }
 
 function handleAndroidBack(){
+  if(closeImageViewer())return true;
   if(currentCard){
     closeCard();
     return true;
@@ -571,8 +684,87 @@ $("dfav").addEventListener("click",()=>{
   if(currentCard)toggleFav(currentCard.id);
 });
 
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")closeCard();
+const imageViewer=$("image-viewer");
+const imageStage=$("image-stage");
+const viewerImage=$("viewer-image");
+let imageZoom=100;
+let pinch=null;
+
+function setImageZoom(value,fromX,fromY,toX=fromX,toY=fromY){
+  if(!viewerImage.naturalWidth||!imageStage.clientWidth||!imageStage.clientHeight)return;
+  const previous=viewerImage.getBoundingClientRect();
+  const fit=Math.min(imageStage.clientWidth/viewerImage.naturalWidth,
+    imageStage.clientHeight/viewerImage.naturalHeight);
+
+  imageZoom=Math.min(400,Math.max(100,value));
+  viewerImage.style.width=viewerImage.naturalWidth*fit*imageZoom/100+"px";
+  $("image-zoom").value=Math.round(imageZoom);
+  $("zoom-value").textContent=Math.round(imageZoom)+"%";
+
+  if(fromX===undefined||!previous.width||!previous.height)return;
+  const current=viewerImage.getBoundingClientRect();
+  imageStage.scrollLeft+=(fromX-previous.left)*current.width/previous.width+current.left-toX;
+  imageStage.scrollTop+=(fromY-previous.top)*current.height/previous.height+current.top-toY;
+}
+
+function describePinch(touches){
+  const first=touches[0];
+  const second=touches[1];
+  return {x:(first.clientX+second.clientX)/2,y:(first.clientY+second.clientY)/2,
+    distance:Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY)};
+}
+
+function closeImageViewer(){
+  if(!imageViewer.open)return false;
+  imageViewer.close();
+  pinch=null;
+  return true;
+}
+
+$("open-image").addEventListener("click",()=>{
+  if(!currentCard||currentCard.section!=="MEDICINE"||$("open-image").disabled||imageViewer.open)return;
+  $("image-zoom").value=100;
+  $("zoom-value").textContent="100%";
+  viewerImage.style.width="";
+  viewerImage.alt=currentCard.title;
+  imageViewer.showModal();
+  viewerImage.src=$("dimg").src;
+  setImageZoom(100);
+  imageStage.scrollTo(0,0);
+});
+
+viewerImage.addEventListener("load",()=>setImageZoom(100));
+$("image-zoom").addEventListener("input",event=>{
+  const stage=imageStage.getBoundingClientRect();
+  setImageZoom(Number(event.target.value),stage.left+stage.width/2,stage.top+stage.height/2);
+});
+$("close-image").addEventListener("click",closeImageViewer);
+imageViewer.addEventListener("cancel",event=>{
+  event.preventDefault();
+  closeImageViewer();
+});
+imageStage.addEventListener("touchstart",event=>{
+  if(event.touches.length!==2)return;
+  event.preventDefault();
+  pinch=describePinch(event.touches);
+},{passive:false});
+imageStage.addEventListener("touchmove",event=>{
+  if(!pinch||event.touches.length!==2)return;
+  event.preventDefault();
+  const previous=pinch;
+  pinch=describePinch(event.touches);
+  if(previous.distance>0)setImageZoom(imageZoom*pinch.distance/previous.distance,
+    previous.x,previous.y,pinch.x,pinch.y);
+},{passive:false});
+imageStage.addEventListener("touchend",()=>{pinch=null;});
+imageStage.addEventListener("touchcancel",()=>{pinch=null;});
+window.addEventListener("resize",()=>{
+  if(imageViewer.open)setImageZoom(imageZoom);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  if(closeImageViewer())event.preventDefault();
+  else closeCard();
 });
 
 loadDatabase();
