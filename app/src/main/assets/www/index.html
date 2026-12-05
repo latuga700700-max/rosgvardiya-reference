@@ -785,15 +785,15 @@ let imageClosing=false;
 const imageCanvas=viewerImage.parentElement;
 
 function setImageZoom(value,fromX,fromY,toX=fromX,toY=fromY){
+  imageZoom=Math.min(400,Math.max(100,value));
+  $("image-zoom").value=Math.round(imageZoom);
+  $("zoom-value").textContent=Math.round(imageZoom)+"%";
   if(!viewerImage.naturalWidth||!imageStage.clientWidth||!imageStage.clientHeight)return;
+
   const previous=viewerImage.getBoundingClientRect();
   const fit=Math.min(imageStage.clientWidth/viewerImage.naturalWidth,
     imageStage.clientHeight/viewerImage.naturalHeight);
-
-  imageZoom=Math.min(400,Math.max(100,value));
   viewerImage.style.width=viewerImage.naturalWidth*fit*imageZoom/100+"px";
-  $("image-zoom").value=Math.round(imageZoom);
-  $("zoom-value").textContent=Math.round(imageZoom)+"%";
 
   if(fromX===undefined||!previous.width||!previous.height)return;
   const current=viewerImage.getBoundingClientRect();
@@ -846,7 +846,7 @@ function showPhotoViewer(source,title){
 }
 
 $("open-image").addEventListener("click",openImageViewer);
-viewerImage.addEventListener("load",()=>setImageZoom(100));
+viewerImage.addEventListener("load",()=>setImageZoom(imageZoom));
 $("image-zoom").addEventListener("input",event=>{
   const stage=imageStage.getBoundingClientRect();
   setImageZoom(Number(event.target.value),stage.left+stage.width/2,stage.top+stage.height/2);
