@@ -376,6 +376,31 @@ function renderTable(lines,start,headers,fragment){
   return index-1;
 }
 
+function formatSourceMetadata(line){
+  const value=line.trim();
+  if(!value.startsWith("{")||!value.endsWith("}"))return line;
+  let metadata;
+  try{
+    metadata=JSON.parse(value);
+  }catch(error){
+    return line;
+  }
+  if(!metadata||(!Object.prototype.hasOwnProperty.call(metadata,"scope")
+      &&!Object.prototype.hasOwnProperty.call(metadata,"claims")))return line;
+
+  const details=[];
+  const source=metadata.sourceTitle||metadata.source;
+  if(typeof source==="string"&&source.trim())details.push("Источник: "+source.trim());
+  if(typeof metadata.url==="string"&&/^https?:\/\/[^\s]+$/i.test(metadata.url)){
+    details.push((details.length?"":"Источник: ")+metadata.url);
+  }
+  const date=metadata.reviewedAt||metadata.reviewDate;
+  if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    details.push("Дата сверки: "+date.split("-").reverse().join("."));
+  }
+  return details.join("\n");
+}
+
 function renderCardBody(body){
   const fragment=document.createDocumentFragment();
   const lines=String(body||"").split(/\r?\n/);
@@ -389,7 +414,7 @@ function renderCardBody(body){
   }
 
   for(let index=0;index<lines.length;index++){
-    const line=lines[index];
+    const line=formatSourceMetadata(lines[index]);
     const heading=line.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
     const cells=pipeCells(line);
     if(heading){
