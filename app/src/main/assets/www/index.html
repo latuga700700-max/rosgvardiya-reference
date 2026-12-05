@@ -34,17 +34,14 @@ button{cursor:pointer;touch-action:manipulation}
 .sectionhead h2{font-size:18px;margin:0}
 .sectionhead small{color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{position:relative;min-height:155px;overflow:hidden;border:1px solid #454044;border-radius:18px;background:linear-gradient(120deg,#541823,#171a1d);text-align:left;color:white;padding:16px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
-.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(99,16,31,.9),rgba(15,18,20,.76));z-index:-1}
-.tile:after{content:"";position:absolute;right:-18px;bottom:-14px;width:130px;height:130px;background:var(--tile-image) center/cover no-repeat;opacity:.45;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000)}
+.tile{min-height:128px;border:1px solid #454044;border-radius:18px;background:linear-gradient(120deg,#541823,#171a1d);text-align:left;color:white;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
 .tile .ico{width:42px;height:42px;border:1px solid #ead5b4;border-radius:13px;display:grid;place-items:center;color:#f5e1bc;font-size:22px}
-.tile strong{font-size:17px;line-height:1.12;letter-spacing:.3px}
-.tile small{font-size:12px;color:#ded7d5;margin-top:6px;line-height:1.35}
+.tile strong{font-size:17px;line-height:1.2;letter-spacing:.2px;max-width:100%;overflow-wrap:break-word}
 .tile:active{transform:scale(.99)}
 .list{display:grid;gap:9px}
 .cardrow{display:flex;align-items:center;background:var(--panel);border:1px solid #33383d;border-radius:14px;width:100%;min-width:0}
 .cardopen{display:flex;align-items:center;gap:12px;flex:1;align-self:stretch;min-width:0;padding:10px;text-align:left;color:var(--text);background:transparent;border:0;border-radius:14px}
-.thumb{width:68px;height:68px;object-fit:cover;border-radius:10px;background:#25292d;flex-shrink:0}
+.thumb{width:68px;height:68px;object-fit:contain;border-radius:10px;background:#25292d;flex-shrink:0}
 .cardcopy{flex:1;min-width:0}
 .cardcopy strong{display:block;font-size:14px;line-height:1.3}
 .cardcopy small{display:block;color:var(--muted);margin-top:5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -61,12 +58,16 @@ button{cursor:pointer;touch-action:manipulation}
 .detailhead{display:flex;gap:12px;align-items:start}
 .detail h2{margin:0;font-size:22px}
 .close{margin-left:auto;background:#303438;color:white;border:0;border-radius:10px;padding:8px 12px}
-.detail .body{white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6;color:#e5e2e0;font-size:15px}
+.detail .body{overflow-wrap:break-word;line-height:1.6;color:#e5e2e0;font-size:15px}
+.detail .body p{white-space:pre-wrap;margin:0 0 1em}
+.detail .body h3,.detail .body h4{margin:1.25em 0 .45em;line-height:1.3}
+.detail .body h3{font-size:18px}
+.detail .body h4{font-size:16px}
 .detail .summary{color:#e6c9a6;font-weight:600;line-height:1.5}
-.detail img{max-width:100%;max-height:250px;object-fit:contain;border-radius:12px;margin:15px 0}
+.detail img{display:block;max-width:100%;max-height:320px;height:auto;object-fit:contain;border-radius:12px;margin:15px 0}
 .empty{padding:26px;text-align:center;color:var(--muted)}
 .hide{display:none!important}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px 30px}.emblem{width:105px;height:135px}.tile{min-height:180px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px 30px}.emblem{width:105px;height:135px}.tile{min-height:145px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.shell{padding-left:10px;padding-right:10px}.hero{padding:15px}.hero-top{gap:10px}.emblem{width:65px;height:90px}.subtitle{font-size:10px;letter-spacing:1px}.brand h1{font-size:27px}.nav button{padding:5px 4px;font-size:10px}.nav button span{font-size:20px}}
 </style>
 </head>
@@ -145,13 +146,6 @@ const icons={
   SVO:"⌖"
 };
 
-const desc={
-  AMMUNITION:"Справочные материалы и категории",
-  MEDICINE:"Медицинские материалы",
-  ATGM:"Противотанковые ракетные комплексы",
-  SVO:"Материалы и публикации"
-};
-
 function readStoredIds(key){
   try{
     const ids=JSON.parse(localStorage.getItem(key));
@@ -186,11 +180,71 @@ function assetPath(path){
   return 'assets/'+value;
 }
 
+function fullImagePath(card){
+  const paths=[card.imagePath,card.image_path,card.imageUrl,card.image_url,card.image];
+  return assetPath(paths.find(path=>typeof path==="string"&&path.trim()));
+}
+
 function cardImagePath(card){
-  if(!card)return '';
-  const candidates=[card.thumbnailPath,card.imagePath,card.image_path,card.thumbnail,card.imageUrl,card.image_url,card.image];
-  const value=candidates.find(item=>typeof item==='string'&&item.trim());
-  return assetPath(value);
+  const thumbnail=[card.thumbnailPath,card.thumbnail].find(path=>typeof path==="string"&&path.trim());
+  return assetPath(thumbnail)||fullImagePath(card);
+}
+
+function renderDetailImage(card){
+  const image=$("dimg");
+  const original=fullImagePath(card);
+  const thumbnail=cardImagePath(card);
+  const firstPath=original||thumbnail;
+
+  image.classList.add("hide");
+  image.style.width="";
+  image.removeAttribute("src");
+  image.onload=()=>{
+    if(image.getAttribute("src")===thumbnail&&(!original||thumbnail!==original)){
+      const pixelRatio=Math.max(window.devicePixelRatio||1,1);
+      const width=Math.max(1,Math.floor(image.naturalWidth/pixelRatio));
+      image.style.width=width+"px";
+    }
+    image.classList.remove("hide");
+  };
+  image.onerror=()=>{
+    if(thumbnail&&image.getAttribute("src")!==thumbnail){
+      image.src=thumbnail;
+    }else{
+      image.classList.add("hide");
+    }
+  };
+  if(firstPath)image.src=firstPath;
+}
+
+function renderCardBody(body){
+  const fragment=document.createDocumentFragment();
+  let paragraph=[];
+  function appendParagraph(){
+    if(!paragraph.length)return;
+    const element=document.createElement("p");
+    element.textContent=paragraph.join("\n");
+    fragment.appendChild(element);
+    paragraph=[];
+  }
+
+  for(const line of String(body||"").split(/\r?\n/)){
+    const heading=line.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
+    if(heading){
+      appendParagraph();
+      const element=document.createElement(heading[1].length<=2?"h3":"h4");
+      element.textContent=heading[2].replace(/[ \t]+#+[ \t]*$/,"").trim();
+      fragment.appendChild(element);
+    }else if(line.trim()){
+      paragraph.push(line);
+    }else{
+      appendParagraph();
+    }
+  }
+  appendParagraph();
+  const element=$("dbody");
+  element.textContent="";
+  element.appendChild(fragment);
 }
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,c=>({
@@ -245,17 +299,8 @@ function showCard(id){
   $("dtitle").textContent=c.title||"Материал";
   $("dmeta").textContent=(labels[c.section]||c.section||"Справочник")+" · "+(c.categoryId||"");
   $("dsummary").textContent=c.summary||"";
-  $("dbody").textContent=c.body||"";
-
-  const path=cardImagePath(c);
-  $("dimg").onerror=()=>{$("dimg").classList.add("hide");};
-  if(path){
-    $("dimg").src=path;
-    $("dimg").classList.remove("hide");
-  }else{
-    $("dimg").removeAttribute("src");
-    $("dimg").classList.add("hide");
-  }
+  renderCardBody(c.body);
+  renderDetailImage(c);
 
   $("dfav").textContent=favorites.has(id)?"★ В избранном":"☆ В избранное";
   $("overlay").classList.add("show");
@@ -286,28 +331,22 @@ function toggleFav(id){
 }
 
 function renderTiles(){
-  const sections=["MEDICINE","AMMUNITION","ATGM","SVO"];
-  const extra=[
-    {id:"ALL",name:"Справочник",ico:"▤",desc:"Все справочные материалы"},
-    {id:"FAV",name:"Избранное",ico:"☆",desc:"Сохранённые материалы"}
-  ];
+  const sections=["MEDICINE","AMMUNITION","ATGM","SVO"].map(id=>({
+    id,
+    name:labels[id],
+    icon:icons[id]
+  }));
+  sections.push(
+    {id:"ALL",name:"Справочник",icon:"▤"},
+    {id:"FAV",name:"Избранное",icon:"☆"}
+  );
 
-  const arr=sections.map(s=>({
-    id:s,
-    name:labels[s],
-    ico:icons[s],
-    desc:desc[s]
-  })).concat(extra);
-
-  $("tiles").innerHTML=arr.map(x=>{
-    const first=db.cards.find(c=>c.section===x.id&&c.thumbnailPath);
-    const bg=first?`url(${JSON.stringify(cardImagePath(first))})`:"none";
-
-    return `<button class="tile" data-section="${x.id}" style="--tile-image:${esc(bg)}">
-      <span class="ico">${x.ico}</span>
-      <span><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small></span>
-    </button>`;
-  }).join("");
+  $("tiles").innerHTML=sections.map(section=>
+    `<button class="tile" data-section="${section.id}">
+      <span class="ico" aria-hidden="true">${section.icon}</span>
+      <strong>${esc(section.name)}</strong>
+    </button>`
+  ).join("");
 
   $("count").textContent=db.cards.length.toLocaleString("ru-RU")+" карточек";
 }
