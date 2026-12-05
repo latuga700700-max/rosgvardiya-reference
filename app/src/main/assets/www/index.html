@@ -230,7 +230,7 @@ function cardImagePath(card){
   return assetPath(thumbnail)||fullImagePath(card);
 }
 
-function renderDetailImage(card){
+function renderDetailImage(card,openPreview=false){
   const image=$("dimg");
   const trigger=$("open-image");
   const original=fullImagePath(card);
@@ -251,6 +251,7 @@ function renderDetailImage(card){
     image.classList.remove("hide");
     trigger.classList.remove("hide");
     trigger.disabled=card.section!=="MEDICINE";
+    if(openPreview&&currentCard===card&&!trigger.disabled)openImageViewer();
   };
   image.onerror=()=>{
     if(thumbnail&&image.getAttribute("src")!==thumbnail){
@@ -400,7 +401,7 @@ function cardButton(c){
   </div>`;
 }
 
-function showCard(id){
+function showCard(id,openPreview=false){
   const c=cardsById.get(id);
   if(!c)return;
 
@@ -412,7 +413,7 @@ function showCard(id){
   $("dmeta").textContent=(labels[c.section]||c.section||"Справочник")+" · "+(c.categoryId||"");
   $("dsummary").textContent=c.summary||"";
   renderCardBody(c.body);
-  renderDetailImage(c);
+  renderDetailImage(c,openPreview);
 
   $("dfav").textContent=favorites.has(id)?"★ В избранном":"☆ В избранное";
   $("overlay").classList.add("show");
@@ -613,7 +614,7 @@ document.addEventListener("click",event=>{
 
   const card=event.target.closest("[data-card]");
   if(card){
-    showCard(card.dataset.card);
+    showCard(card.dataset.card,Boolean(event.target.closest(".thumb")));
     return;
   }
 
@@ -721,7 +722,7 @@ function closeImageViewer(){
   return true;
 }
 
-$("open-image").addEventListener("click",()=>{
+function openImageViewer(){
   if(!currentCard||currentCard.section!=="MEDICINE"||$("open-image").disabled||imageViewer.open)return;
   $("image-zoom").value=100;
   $("zoom-value").textContent="100%";
@@ -731,8 +732,9 @@ $("open-image").addEventListener("click",()=>{
   viewerImage.src=$("dimg").src;
   setImageZoom(100);
   imageStage.scrollTo(0,0);
-});
+}
 
+$("open-image").addEventListener("click",openImageViewer);
 viewerImage.addEventListener("load",()=>setImageZoom(100));
 $("image-zoom").addEventListener("input",event=>{
   const stage=imageStage.getBoundingClientRect();
