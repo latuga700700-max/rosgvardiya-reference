@@ -90,9 +90,26 @@ button{cursor:pointer;touch-action:manipulation}
 .hide{display:none!important}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px 30px}.emblem{width:105px;height:135px}.tile{min-height:145px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.shell{padding-left:10px;padding-right:10px}.hero{padding:15px}.hero-top{gap:10px}.emblem{width:65px;height:90px}.subtitle{font-size:10px;letter-spacing:1px}.brand h1{font-size:27px}.nav button{padding:5px 4px;font-size:10px}.nav button span{font-size:20px}}
+.locked .shell,.locked .bottom{visibility:hidden}
+.app-dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+.app-dialog::backdrop{background:#0b0e10e8}
+.app-dialog h2{margin:0 0 12px;font-size:20px}
+.app-dialog input:not([type=checkbox]),.app-dialog textarea{display:block;width:100%;margin:5px 0 12px;background:#101315;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.app-dialog textarea{resize:vertical;min-height:110px}
+.app-dialog form{margin:12px 0}
+.note-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note-actions button,.note-photo{color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.note-item{padding:10px 0;border-top:1px solid var(--line)}
+.note-item summary{font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.note-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.note-photo{display:block;padding:0;max-width:100%}
+.note-photo img{display:block;max-width:100%;max-height:180px;object-fit:contain}
+.notes-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#notes-feedback,#pin-feedback{color:var(--gold);line-height:1.4}
+#notes-feedback:empty,#pin-feedback:empty{display:none}
 </style>
 </head>
-<body>
+<body class="locked">
 <main class="shell">
 <header class="hero">
 <div class="hero-top">
@@ -118,6 +135,10 @@ button{cursor:pointer;touch-action:manipulation}
 <div class="tiles" id="tiles"></div>
 <div class="sectionhead"><h2>Недавно просмотренные</h2><small>Быстрый доступ</small></div>
 <div class="list" id="recent"></div>
+<div class="note-actions">
+<button type="button" id="open-notes">Мои карточки</button>
+<button type="button" id="lock-app">Заблокировать</button>
+</div>
 <details class="author" id="author">
 <summary>Об авторе</summary>
 <p>Автор приложения — <strong>Латуга Анвер Сайядович</strong></p>
@@ -167,6 +188,42 @@ button{cursor:pointer;touch-action:manipulation}
 <div class="image-stage" id="image-stage" tabindex="0">
 <div class="image-canvas"><img id="viewer-image" alt="" draggable="false"></div>
 </div>
+</dialog>
+
+<dialog class="app-dialog" id="pin-dialog" aria-labelledby="pin-heading">
+<h2 id="pin-heading">Введите PIN-код</h2>
+<form id="pin-form">
+<label for="app-pin">PIN-код</label>
+<input id="app-pin" type="password" inputmode="numeric" pattern="[0-9]+" maxlength="8" required autofocus autocomplete="off">
+<p id="pin-feedback" role="status"></p>
+<div class="note-actions"><button type="submit">Войти</button></div>
+</form>
+</dialog>
+
+<dialog class="app-dialog" id="notes-dialog" aria-labelledby="notes-heading">
+<div class="notes-toolbar">
+<h2 id="notes-heading">Мои карточки</h2>
+<button class="close" type="button" id="close-notes">Закрыть</button>
+</div>
+<p>Личные заметки по первой помощи</p>
+<p id="notes-feedback" role="status"></p>
+<div id="notes-controls" hidden>
+<form id="notes-form">
+<h3 id="note-form-heading">Новая карточка</h3>
+<label for="note-title">Название</label>
+<input id="note-title" maxlength="160" required>
+<label for="note-body">Текст</label>
+<textarea id="note-body" maxlength="12000" required></textarea>
+<label for="note-image">Фото (JPEG, PNG или WebP, до 5 МБ)</label>
+<input id="note-image" type="file" accept="image/jpeg,image/png,image/webp">
+<label hidden><input id="note-remove-image" type="checkbox" disabled> Убрать сохранённое фото</label>
+<div class="note-actions">
+<button type="submit">Сохранить</button>
+<button type="button" id="note-reset" hidden>Отменить правку</button>
+</div>
+</form>
+</div>
+<div id="notes-list"></div>
 </dialog>
 
 <script>
@@ -555,6 +612,10 @@ function closeCard(){
 
 function handleAndroidBack(){
   if(closeImageViewer())return true;
+  if($("notes-dialog").open){
+    $("notes-dialog").close();
+    return true;
+  }
   if(currentCard){
     closeCard();
     return true;
@@ -723,13 +784,18 @@ function closeImageViewer(){
 }
 
 function openImageViewer(){
-  if(!currentCard||currentCard.section!=="MEDICINE"||$("open-image").disabled||imageViewer.open)return;
+  if(!currentCard||currentCard.section!=="MEDICINE"||$("open-image").disabled)return;
+  showPhotoViewer($("dimg").src,currentCard.title);
+}
+
+function showPhotoViewer(source,title){
+  if(imageViewer.open)return;
   $("image-zoom").value=100;
   $("zoom-value").textContent="100%";
   viewerImage.style.width="";
-  viewerImage.alt=currentCard.title;
+  viewerImage.alt=title;
   imageViewer.showModal();
-  viewerImage.src=$("dimg").src;
+  viewerImage.src=source;
   setImageZoom(100);
   imageStage.scrollTo(0,0);
 }
@@ -766,10 +832,13 @@ window.addEventListener("resize",()=>{
 document.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
   if(closeImageViewer())event.preventDefault();
-  else closeCard();
+  else if($("notes-dialog").open){
+    event.preventDefault();
+    $("notes-dialog").close();
+  }else if(!$("pin-dialog").open)closeCard();
 });
 
-loadDatabase();
 </script>
+<script src="notes.js"></script>
 </body>
 </html>
