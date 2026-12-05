@@ -72,6 +72,7 @@ button{cursor:pointer;touch-action:manipulation}
 <main class="shell">
 <header class="hero">
 <div class="hero-top">
+<img class="emblem" src="assets/academy-emblem.png" alt="Эмблема кафедры">
 <div class="brand">
 <div class="eyebrow">Военная ордена Жукова академия<br>войск национальной гвардии РФ</div>
 <h1>РОСГВАРДИЯ</h1>
@@ -208,8 +209,12 @@ function save(){
 }
 
 function cardButton(c){
+  const path=cardImagePath(c);
+  const thumbnail=path
+    ? `<img class="thumb" loading="lazy" src="${esc(path)}" alt="" onerror="this.remove()">`
+    : "";
   return `<button class="cardrow" data-card="${esc(c.id)}">
-    <img class="thumb" loading="lazy" src="${esc(cardImagePath(c))}" onerror="this.style.visibility='hidden'">
+    ${thumbnail}
     <span class="cardcopy">
       <strong>${esc(c.title)}</strong>
       <small>${esc(short(c.summary))}</small>
