@@ -34,20 +34,19 @@ button{cursor:pointer;touch-action:manipulation}
 .sectionhead h2{font-size:18px;margin:0}
 .sectionhead small{color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{position:relative;min-height:155px;overflow:hidden;border:1px solid #454044;border-radius:18px;background:linear-gradient(120deg,#541823,#171a1d);text-align:left;color:white;padding:16px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
-.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(99,16,31,.9),rgba(15,18,20,.76));z-index:-1}
-.tile:after{content:"";position:absolute;right:-18px;bottom:-14px;width:130px;height:130px;background:var(--tile-image) center/cover no-repeat;opacity:.45;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000)}
+.tile{min-height:128px;border:1px solid #454044;border-radius:18px;background:linear-gradient(120deg,#541823,#171a1d);text-align:left;color:white;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
 .tile .ico{width:42px;height:42px;border:1px solid #ead5b4;border-radius:13px;display:grid;place-items:center;color:#f5e1bc;font-size:22px}
-.tile strong{font-size:17px;line-height:1.12;letter-spacing:.3px}
-.tile small{font-size:12px;color:#ded7d5;margin-top:6px;line-height:1.35}
+.tile strong{font-size:17px;line-height:1.2;letter-spacing:.2px;max-width:100%;overflow-wrap:break-word}
 .tile:active{transform:scale(.99)}
 .list{display:grid;gap:9px}
-.cardrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid #33383d;border-radius:14px;padding:10px;text-align:left;color:var(--text);width:100%;min-width:0}
-.thumb{width:68px;height:68px;object-fit:cover;border-radius:10px;background:#25292d;flex-shrink:0}
+.cardrow{display:flex;align-items:center;background:var(--panel);border:1px solid #33383d;border-radius:14px;width:100%;min-width:0}
+.cardopen{display:flex;align-items:center;gap:12px;flex:1;align-self:stretch;min-width:0;padding:10px;text-align:left;color:var(--text);background:transparent;border:0;border-radius:14px}
+.thumb{width:68px;height:68px;object-fit:contain;border-radius:10px;background:#25292d;flex-shrink:0}
 .cardcopy{flex:1;min-width:0}
 .cardcopy strong{display:block;font-size:14px;line-height:1.3}
 .cardcopy small{display:block;color:var(--muted);margin-top:5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.star{color:var(--gold);font-size:20px;padding:8px}
+.star{color:var(--gold);font-size:20px;width:44px;height:44px;flex-shrink:0;background:transparent;border:0;border-radius:10px}
+.more{display:block;margin:16px auto 0;padding:10px 20px;font-size:14px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#101315ed;border-top:1px solid #363a3d;backdrop-filter:blur(14px);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
 .nav{width:min(900px,100%);display:flex;justify-content:space-around}
 .nav button{background:transparent;border:0;color:#aeb1b5;min-width:0;padding:5px 9px;border-radius:12px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -59,19 +58,62 @@ button{cursor:pointer;touch-action:manipulation}
 .detailhead{display:flex;gap:12px;align-items:start}
 .detail h2{margin:0;font-size:22px}
 .close{margin-left:auto;background:#303438;color:white;border:0;border-radius:10px;padding:8px 12px}
-.detail .body{white-space:pre-wrap;line-height:1.6;color:#e5e2e0;font-size:15px}
+.detail .body{overflow-wrap:break-word;line-height:1.6;color:#e5e2e0;font-size:15px}
+.detail .body p{white-space:pre-wrap;margin:0 0 1em}
+.detail .body h3,.detail .body h4{margin:1.25em 0 .45em;line-height:1.3}
+.detail .body h3{font-size:18px}
+.detail .body h4{font-size:16px}
+.table-scroll{overflow-x:auto;margin:0 0 1em}
+.detail table{width:100%;border-collapse:collapse;font-size:14px}
+.detail th,.detail td{padding:7px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.detail th{background:var(--panel2)}
+.author{margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);line-height:1.55}
+.author summary{cursor:pointer;font-weight:650}
+.author p{margin:8px 0 0}
+.author address{font-style:normal;color:var(--muted)}
+.image-trigger{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;padding:0;border:0;background:transparent;color:var(--gold);font:inherit}
+.image-trigger:disabled{cursor:default}
+.image-trigger:disabled .image-hint{display:none}
+.image-hint{font-size:13px;margin:0 0 10px}
+.image-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#101315;color:var(--text)}
+.image-viewer[open]{display:flex;flex-direction:column}
+.image-toolbar{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.image-scale{display:flex;flex:1;align-items:center;gap:8px;min-width:0;font-size:14px}
+.image-scale input{flex:1;min-width:60px;accent-color:var(--gold)}
+.image-scale output{min-width:3.5em;text-align:right}
+.image-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.image-canvas{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;height:max-content}
+.image-canvas img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .detail .summary{color:#e6c9a6;font-weight:600;line-height:1.5}
-.detail img{max-width:100%;max-height:250px;object-fit:contain;border-radius:12px;margin:15px 0}
+.detail img{display:block;max-width:100%;max-height:320px;height:auto;object-fit:contain;border-radius:12px;margin:15px 0}
 .empty{padding:26px;text-align:center;color:var(--muted)}
 .hide{display:none!important}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px 30px}.emblem{width:105px;height:135px}.tile{min-height:180px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px 30px}.emblem{width:105px;height:135px}.tile{min-height:145px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.shell{padding-left:10px;padding-right:10px}.hero{padding:15px}.hero-top{gap:10px}.emblem{width:65px;height:90px}.subtitle{font-size:10px;letter-spacing:1px}.brand h1{font-size:27px}.nav button{padding:5px 4px;font-size:10px}.nav button span{font-size:20px}}
+.locked .shell,.locked .bottom{visibility:hidden}
+.app-dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+.app-dialog::backdrop{background:#0b0e10e8}
+.app-dialog h2{margin:0 0 12px;font-size:20px}
+.app-dialog input:not([type=checkbox]),.app-dialog textarea{display:block;width:100%;margin:5px 0 12px;background:#101315;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.app-dialog textarea{resize:vertical;min-height:110px}
+.app-dialog form{margin:12px 0}
+.note-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note-actions button,.note-photo{color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.note-item{padding:10px 0;border-top:1px solid var(--line)}
+.note-item summary{font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.note-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.note-photo{display:block;padding:0;max-width:100%}
+.note-photo img{display:block;max-width:100%;max-height:180px;object-fit:contain}
+.notes-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#notes-feedback,#pin-feedback{color:var(--gold);line-height:1.4}
+#notes-feedback:empty,#pin-feedback:empty{display:none}
 </style>
 </head>
-<body>
+<body class="locked">
 <main class="shell">
 <header class="hero">
 <div class="hero-top">
+<img class="emblem" src="assets/academy-emblem.png" alt="Эмблема кафедры">
 <div class="brand">
 <div class="eyebrow">Военная ордена Жукова академия<br>войск национальной гвардии РФ</div>
 <h1>РОСГВАРДИЯ</h1>
@@ -82,7 +124,7 @@ button{cursor:pointer;touch-action:manipulation}
 </header>
 
 <div class="searchbar">
-<label class="searchwrap"><span>⌕</span><input id="search" placeholder="Поиск по справочнику…" autocomplete="off"></label>
+<label class="searchwrap"><span>⌕</span><input id="search" type="search" aria-label="Поиск по справочнику" placeholder="Поиск по справочнику…" autocomplete="off"></label>
 <button class="filterbtn" id="filter" aria-label="Показать все материалы">☷</button>
 </div>
 
@@ -93,17 +135,28 @@ button{cursor:pointer;touch-action:manipulation}
 <div class="tiles" id="tiles"></div>
 <div class="sectionhead"><h2>Недавно просмотренные</h2><small>Быстрый доступ</small></div>
 <div class="list" id="recent"></div>
+<div class="note-actions">
+<button type="button" id="open-notes">Мои карточки</button>
+<button type="button" id="lock-app">Заблокировать</button>
+</div>
+<details class="author" id="author">
+<summary>Об авторе</summary>
+<p>Автор приложения — <strong>Латуга Анвер Сайядович</strong></p>
+<p>Факультет военно-политической работы<br>Военная ордена Жукова академия войск национальной гвардии Российской Федерации</p>
+<address>latuga700@bk.ru</address>
+</details>
 </section>
 
 <section id="results" class="hide">
 <div class="sectionhead"><h2 id="resulttitle">Материалы</h2><small id="resultcount"></small></div>
 <div class="list" id="cards"></div>
+<button type="button" class="filterbtn more hide" id="more">Показать ещё</button>
 </section>
 </main>
 
 <nav class="bottom">
 <div class="nav">
-<button data-tab="home" class="active"><span>⌂</span>Главная</button>
+<button data-tab="home" class="active" aria-current="page"><span>⌂</span>Главная</button>
 <button data-tab="categories"><span>▦</span>Категории</button>
 <button data-tab="search"><span>⌕</span>Поиск</button>
 <button data-tab="favorites"><span>☆</span>Избранное</button>
@@ -117,12 +170,61 @@ button{cursor:pointer;touch-action:manipulation}
 <div><h2 id="dtitle"></h2><div id="dmeta" class="eyebrow"></div></div>
 <button class="close" id="close">Закрыть ✕</button>
 </div>
+<button type="button" class="image-trigger hide" id="open-image" aria-label="Увеличить изображение" disabled>
 <img id="dimg" class="hide" alt="">
+<span class="image-hint">Увеличить</span>
+</button>
 <p id="dsummary" class="summary"></p>
 <div id="dbody" class="body"></div>
 <p><button class="filterbtn" id="dfav">☆ В избранное</button></p>
 </article>
 </div>
+
+<dialog class="image-viewer" id="image-viewer" aria-label="Просмотр изображения">
+<div class="image-toolbar">
+<label class="image-scale">Масштаб <input id="image-zoom" type="range" min="100" max="400" value="100"><output id="zoom-value" for="image-zoom">100%</output></label>
+<button type="button" class="close" id="close-image" autofocus>Закрыть</button>
+</div>
+<div class="image-stage" id="image-stage" tabindex="0">
+<div class="image-canvas"><img id="viewer-image" alt="" draggable="false"></div>
+</div>
+</dialog>
+
+<dialog class="app-dialog" id="pin-dialog" aria-labelledby="pin-heading">
+<h2 id="pin-heading">Введите PIN-код</h2>
+<form id="pin-form">
+<label for="app-pin">PIN-код</label>
+<input id="app-pin" type="password" inputmode="numeric" pattern="[0-9]+" maxlength="8" required autofocus autocomplete="off">
+<p id="pin-feedback" role="status"></p>
+<div class="note-actions"><button type="submit">Войти</button></div>
+</form>
+</dialog>
+
+<dialog class="app-dialog" id="notes-dialog" aria-labelledby="notes-heading">
+<div class="notes-toolbar">
+<h2 id="notes-heading">Мои карточки</h2>
+<button class="close" type="button" id="close-notes">Закрыть</button>
+</div>
+<p>Личные заметки по первой помощи</p>
+<p id="notes-feedback" role="status"></p>
+<div id="notes-controls" hidden>
+<form id="notes-form">
+<h3 id="note-form-heading">Новая карточка</h3>
+<label for="note-title">Название</label>
+<input id="note-title" maxlength="160" required>
+<label for="note-body">Текст</label>
+<textarea id="note-body" maxlength="12000" required></textarea>
+<label for="note-image">Фото (JPEG, PNG или WebP, до 5 МБ)</label>
+<input id="note-image" type="file" accept="image/jpeg,image/png,image/webp">
+<label hidden><input id="note-remove-image" type="checkbox" disabled> Убрать сохранённое фото</label>
+<div class="note-actions">
+<button type="submit">Сохранить</button>
+<button type="button" id="note-reset" hidden>Отменить правку</button>
+</div>
+</form>
+</div>
+<div id="notes-list"></div>
+</dialog>
 
 <script>
 "use strict";
@@ -141,26 +243,24 @@ const icons={
   SVO:"⌖"
 };
 
-const desc={
-  AMMUNITION:"Справочные материалы и категории",
-  MEDICINE:"Медицинские материалы",
-  ATGM:"Противотанковые ракетные комплексы",
-  SVO:"Материалы и публикации"
-};
-
-function readStorage(key,fallback){
+function readStoredIds(key){
   try{
-    const value=localStorage.getItem(key);
-    return value===null?fallback:JSON.parse(value);
+    const ids=JSON.parse(localStorage.getItem(key));
+    return Array.isArray(ids)?ids.filter(id=>typeof id==="string"):[];
   }catch(error){
-    return fallback;
+    return [];
   }
 }
 
+const pageSize=60;
 let db={cards:[],categories:[]};
-let favorites=new Set(readStorage("rg-favs",[]));
-let history=readStorage("rg-history",[]);
+let databaseStatus="loading";
+let cardsById=new Map();
+let searchText=new Map();
+const favorites=new Set(readStoredIds("rg-favs"));
+let history=readStoredIds("rg-history").slice(0,30);
 let activeSection="ALL";
+let resultLimit=pageSize;
 let currentCard=null;
 
 const $=id=>document.getElementById(id);
@@ -177,14 +277,147 @@ function assetPath(path){
   return 'assets/'+value;
 }
 
-function cardImagePath(card){
-  if(!card)return '';
-  const candidates=[card.thumbnailPath,card.imagePath,card.image_path,card.thumbnail,card.imageUrl,card.image_url,card.image];
-  const value=candidates.find(item=>typeof item==='string'&&item.trim());
-  return assetPath(value);
+function fullImagePath(card){
+  const paths=[card.imagePath,card.image_path,card.imageUrl,card.image_url,card.image];
+  return assetPath(paths.find(path=>typeof path==="string"&&path.trim()));
 }
+
+function cardImagePath(card){
+  const thumbnail=[card.thumbnailPath,card.thumbnail].find(path=>typeof path==="string"&&path.trim());
+  return assetPath(thumbnail)||fullImagePath(card);
+}
+
+function renderDetailImage(card,openPreview=false){
+  const image=$("dimg");
+  const trigger=$("open-image");
+  const original=fullImagePath(card);
+  const thumbnail=cardImagePath(card);
+  const firstPath=original||thumbnail;
+
+  trigger.disabled=true;
+  trigger.classList.add("hide");
+  image.classList.add("hide");
+  image.style.width="";
+  image.removeAttribute("src");
+  image.onload=()=>{
+    if(image.getAttribute("src")===thumbnail&&(!original||thumbnail!==original)){
+      const pixelRatio=Math.max(window.devicePixelRatio||1,1);
+      const width=Math.max(1,Math.floor(image.naturalWidth/pixelRatio));
+      image.style.width=width+"px";
+    }
+    image.classList.remove("hide");
+    trigger.classList.remove("hide");
+    trigger.disabled=card.section!=="MEDICINE";
+    if(openPreview&&currentCard===card&&!trigger.disabled)openImageViewer();
+  };
+  image.onerror=()=>{
+    if(thumbnail&&image.getAttribute("src")!==thumbnail){
+      image.src=thumbnail;
+    }else{
+      trigger.disabled=true;
+      trigger.classList.add("hide");
+      image.classList.add("hide");
+    }
+  };
+  if(firstPath)image.src=firstPath;
+}
+
+function pipeCells(line){
+  const row=line.trim();
+  if(!row.startsWith("|")||!row.endsWith("|"))return [];
+  const cells=row.slice(1,-1).split("|").map(cell=>cell.trim());
+  return cells.length>1?cells:[];
+}
+
+function isTableDivider(cells){
+  return cells.length>0&&cells.every(cell=>/^:?-{3,}:?$/.test(cell));
+}
+
+function appendFormattedText(element,text){
+  const parts=text.split(/(\*\*[^*\n]+\*\*)/g);
+  parts.forEach((part,index)=>{
+    if(index%2===0){
+      element.appendChild(document.createTextNode(part));
+    }else{
+      const strong=document.createElement("strong");
+      strong.textContent=part.slice(2,-2);
+      element.appendChild(strong);
+    }
+  });
+}
+
+function tableStartsAt(lines,index,cells){
+  const divider=pipeCells(lines[index+1]||"");
+  return cells.length===divider.length&&isTableDivider(divider);
+}
+
+function renderTable(lines,start,headers,fragment){
+  const wrapper=document.createElement("div");
+  wrapper.className="table-scroll";
+  const table=document.createElement("table");
+  const headerRow=table.createTHead().insertRow();
+  for(const heading of headers){
+    const cell=document.createElement("th");
+    cell.scope="col";
+    appendFormattedText(cell,heading);
+    headerRow.appendChild(cell);
+  }
+
+  const body=table.createTBody();
+  let index=start+2;
+  for(;index<lines.length;index++){
+    const cells=pipeCells(lines[index]);
+    if(cells.length!==headers.length||isTableDivider(cells)||tableStartsAt(lines,index,cells))break;
+    const row=body.insertRow();
+    for(const text of cells)appendFormattedText(row.insertCell(),text);
+  }
+  wrapper.appendChild(table);
+  fragment.appendChild(wrapper);
+  return index-1;
+}
+
+function renderCardBody(body){
+  const fragment=document.createDocumentFragment();
+  const lines=String(body||"").split(/\r?\n/);
+  let paragraph=[];
+  function appendParagraph(){
+    if(!paragraph.length)return;
+    const element=document.createElement("p");
+    appendFormattedText(element,paragraph.join("\n"));
+    fragment.appendChild(element);
+    paragraph=[];
+  }
+
+  for(let index=0;index<lines.length;index++){
+    const line=lines[index];
+    const heading=line.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
+    const cells=pipeCells(line);
+    if(heading){
+      appendParagraph();
+      const element=document.createElement(heading[1].length<=2?"h3":"h4");
+      appendFormattedText(element,heading[2].replace(/[ \t]+#+[ \t]*$/,"").trim());
+      fragment.appendChild(element);
+    }else if(!isTableDivider(cells)&&tableStartsAt(lines,index,cells)){
+      appendParagraph();
+      index=renderTable(lines,index,cells,fragment);
+    }else if(isTableDivider(cells)||!line.trim()){
+      appendParagraph();
+    }else{
+      const sourceRow=line.match(/^(\S[^|]*?:\s*)(\|.*\|)\s*$/);
+      const sourceCells=sourceRow?pipeCells(sourceRow[2]):[];
+      if(cells.length)paragraph.push(cells.join(" · "));
+      else if(sourceCells.length)paragraph.push(sourceRow[1]+sourceCells.join(" · "));
+      else paragraph.push(line);
+    }
+  }
+  appendParagraph();
+  const element=$("dbody");
+  element.textContent="";
+  element.appendChild(fragment);
+}
+
 function esc(s){
-  return String(s??"").replace(/[&<>"']/g,c=>({
+  return String(s==null?"":s).replace(/[&<>"']/g,c=>({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
@@ -208,18 +441,25 @@ function save(){
 }
 
 function cardButton(c){
-  return `<button class="cardrow" data-card="${esc(c.id)}">
-    <img class="thumb" loading="lazy" src="${esc(cardImagePath(c))}" onerror="this.style.visibility='hidden'">
-    <span class="cardcopy">
-      <strong>${esc(c.title)}</strong>
-      <small>${esc(short(c.summary))}</small>
-    </span>
-    <span class="star" data-star="${esc(c.id)}">${favorites.has(c.id)?"★":"☆"}</span>
-  </button>`;
+  const path=cardImagePath(c);
+  const thumbnail=path
+    ? `<img class="thumb" loading="lazy" src="${esc(path)}" alt="" onerror="this.remove()">`
+    : "";
+  const saved=favorites.has(c.id);
+  return `<div class="cardrow">
+    <button type="button" class="cardopen" data-card="${esc(c.id)}">
+      ${thumbnail}
+      <span class="cardcopy">
+        <strong>${esc(c.title)}</strong>
+        <small>${esc(short(c.summary))}</small>
+      </span>
+    </button>
+    <button type="button" class="star" data-star="${esc(c.id)}" aria-label="Избранное: ${esc(c.title)}" aria-pressed="${saved}">${saved?"★":"☆"}</button>
+  </div>`;
 }
 
-function showCard(id){
-  const c=db.cards.find(x=>String(x.id)===String(id));
+function showCard(id,openPreview=false){
+  const c=cardsById.get(id);
   if(!c)return;
 
   currentCard=c;
@@ -229,21 +469,14 @@ function showCard(id){
   $("dtitle").textContent=c.title||"Материал";
   $("dmeta").textContent=(labels[c.section]||c.section||"Справочник")+" · "+(c.categoryId||"");
   $("dsummary").textContent=c.summary||"";
-  $("dbody").textContent=c.body||"";
-
-  const path=cardImagePath(c);
-  $("dimg").onerror=()=>{$("dimg").classList.add("hide");};
-  if(path){
-    $("dimg").src=path;
-    $("dimg").classList.remove("hide");
-  }else{
-    $("dimg").removeAttribute("src");
-    $("dimg").classList.add("hide");
-  }
+  renderCardBody(c.body);
+  renderDetailImage(c,openPreview);
 
   $("dfav").textContent=favorites.has(id)?"★ В избранном":"☆ В избранное";
   $("overlay").classList.add("show");
+  $("overlay").querySelector(".detail").scrollTop=0;
   renderRecent();
+  if(activeSection==="HISTORY")renderResults();
 }
 
 function toggleFav(id){
@@ -254,82 +487,103 @@ function toggleFav(id){
   }
 
   save();
-  renderTiles();
-
-  if(!$("results").classList.contains("hide")){
-    renderResults();
+  for(const star of document.querySelectorAll("[data-star]")){
+    if(star.dataset.star!==id)continue;
+    const saved=favorites.has(id);
+    star.textContent=saved?"★":"☆";
+    star.setAttribute("aria-pressed",String(saved));
   }
+  if(activeSection==="FAV")renderResults();
 
-  if(currentCard&&String(currentCard.id)===String(id)){
+  if(currentCard&&currentCard.id===id){
     $("dfav").textContent=favorites.has(id)?"★ В избранном":"☆ В избранное";
   }
 }
 
 function renderTiles(){
-  const sections=["MEDICINE","AMMUNITION","ATGM","SVO"];
-  const extra=[
-    {id:"ALL",name:"Справочник",ico:"▤",desc:"Все справочные материалы"},
-    {id:"FAV",name:"Избранное",ico:"☆",desc:"Сохранённые материалы"}
-  ];
+  const sections=["MEDICINE","AMMUNITION","ATGM","SVO"].map(id=>({
+    id,
+    name:labels[id],
+    icon:icons[id]
+  }));
+  sections.push(
+    {id:"ALL",name:"Справочник",icon:"▤"},
+    {id:"FAV",name:"Избранное",icon:"☆"}
+  );
 
-  const arr=sections.map(s=>({
-    id:s,
-    name:labels[s],
-    ico:icons[s],
-    desc:desc[s]
-  })).concat(extra);
-
-  $("tiles").innerHTML=arr.map(x=>{
-    const first=db.cards.find(c=>c.section===x.id&&c.thumbnailPath);
-    const bg=first?`url('${cardImagePath(first)}')`:"none";
-
-    return `<button class="tile" data-section="${x.id}" style="--tile-image:${bg}">
-      <span class="ico">${x.ico}</span>
-      <span><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small></span>
-    </button>`;
-  }).join("");
+  $("tiles").innerHTML=sections.map(section=>
+    `<button class="tile" data-section="${section.id}">
+      <span class="ico" aria-hidden="true">${section.icon}</span>
+      <strong>${esc(section.name)}</strong>
+    </button>`
+  ).join("");
 
   $("count").textContent=db.cards.length.toLocaleString("ru-RU")+" карточек";
 }
 
 function renderResults(){
-  const q=$("search").value.trim().toLocaleLowerCase("ru");
+  if(databaseStatus!=="ready"){
+    $("cards").textContent=databaseStatus==="loading"?"Загрузка справочника…":"Не удалось загрузить базу справочника.";
+    $("resultcount").textContent="";
+    $("more").classList.add("hide");
+    return;
+  }
 
-  const arr=db.cards.filter(c=>{
-    const sectionMatch=activeSection==="ALL"||c.section===activeSection;
-    const favMatch=activeSection!=="FAV"||favorites.has(c.id);
-    const text=[c.title,c.summary,c.body,Array.isArray(c.tags)?c.tags.join(" "):c.tags]
-      .join(" ")
-      .toLocaleLowerCase("ru");
-    return sectionMatch&&favMatch&&(!q||text.includes(q));
-  });
+  const query=$("search").value.trim().toLocaleLowerCase("ru");
+  let matches;
+  if(activeSection==="HISTORY"){
+    matches=history.map(id=>cardsById.get(id)).filter(Boolean);
+  }else{
+    matches=db.cards.filter(card=>{
+      const inSection=activeSection==="ALL"||activeSection===card.section;
+      const inView=activeSection==="FAV"?favorites.has(card.id):inSection;
+      return inView&&(!query||searchText.get(card.id).includes(query));
+    });
+  }
 
-  $("cards").innerHTML=arr.slice(0,400).map(cardButton).join("")
-    ||'<div class="empty">Ничего не найдено</div>';
-
-  $("resultcount").textContent=arr.length.toLocaleString("ru-RU")+" материалов";
+  const emptyMessage=activeSection==="HISTORY"?"История пока пуста":
+    activeSection==="FAV"&&!query?"В избранном пока ничего нет":"Ничего не найдено";
+  $("cards").innerHTML=matches.slice(0,resultLimit).map(cardButton).join("")
+    ||`<div class="empty">${emptyMessage}</div>`;
+  $("resultcount").textContent=matches.length.toLocaleString("ru-RU")+" материалов";
+  $("more").classList.toggle("hide",matches.length<=resultLimit);
 }
 
-function openResults(section,title){
+function setTab(tab){
+  for(const button of document.querySelectorAll("[data-tab]")){
+    const selected=button.dataset.tab===tab;
+    button.classList.toggle("active",selected);
+    if(selected)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  }
+}
+
+function openResults(section,title,tab="search"){
   activeSection=section;
+  resultLimit=pageSize;
   $("home").classList.add("hide");
   $("results").classList.remove("hide");
-  $("resulttitle").textContent=title||labels[section]||"Материалы";
+  $("resulttitle").textContent=title;
+  setTab(tab);
+  renderQuick();
   renderResults();
+  window.scrollTo(0,0);
 }
 
-function showHome(){
+function showHome(tab="home"){
   activeSection="ALL";
   $("home").classList.remove("hide");
   $("results").classList.add("hide");
   $("search").value="";
-  renderTiles();
+  setTab(tab);
   renderRecent();
+  renderQuick();
+  window.scrollTo(0,0);
 }
 
 function renderRecent(){
   const arr=history
-    .map(id=>db.cards.find(c=>String(c.id)===String(id)))
+    .map(id=>cardsById.get(id))
     .filter(Boolean)
     .slice(0,4);
 
@@ -351,23 +605,26 @@ function renderQuick(){
   ).join("");
 }
 
-function showHistory(){
-  $("home").classList.add("hide");
-  $("results").classList.remove("hide");
-  $("resulttitle").textContent="История просмотров";
-
-  const arr=history
-    .map(id=>db.cards.find(c=>String(c.id)===String(id)))
-    .filter(Boolean);
-
-  $("cards").innerHTML=arr.map(cardButton).join("")
-    ||'<div class="empty">История пока пуста</div>';
-
-  $("resultcount").textContent=arr.length+" материалов";
-}
-
 function closeCard(){
   $("overlay").classList.remove("show");
+  currentCard=null;
+}
+
+function handleAndroidBack(){
+  if(closeImageViewer())return true;
+  if($("notes-dialog").open){
+    $("notes-dialog").close();
+    return true;
+  }
+  if(currentCard){
+    closeCard();
+    return true;
+  }
+  if(!$("results").classList.contains("hide")){
+    showHome();
+    return true;
+  }
+  return false;
 }
 
 function showLoadError(message){
@@ -389,75 +646,80 @@ async function loadDatabase(){
     }
 
     db = data;
+    cardsById=new Map(db.cards.map(card=>[card.id,card]));
+    searchText=new Map(db.cards.map(card=>[
+      card.id,
+      [card.title,card.summary,card.body,Array.isArray(card.tags)?card.tags.join(" "):card.tags]
+        .join(" ").toLocaleLowerCase("ru")
+    ]));
+    databaseStatus="ready";
     renderTiles();
     renderRecent();
     renderQuick();
   }catch(error){
+    databaseStatus="error";
     console.error("Ошибка загрузки базы:", error);
     showLoadError(
-      "Не удалось загрузить базу справочника. Проверьте файл data.json."
+      "Не удалось загрузить базу справочника."
     );
   }
+  if(!$("results").classList.contains("hide"))renderResults();
 }
 
-/* Общая обработка нажатий, включая мобильный экран */
-document.addEventListener("click",e=>{
-  const card=e.target.closest("[data-card]");
-  if(card){
-    showCard(card.dataset.card);
-    return;
-  }
-
-  const star=e.target.closest("[data-star]");
+document.addEventListener("click",event=>{
+  const star=event.target.closest("[data-star]");
   if(star){
-    e.stopPropagation();
     toggleFav(star.dataset.star);
     return;
   }
 
-  const tile=e.target.closest("[data-section]");
-  if(tile){
-    const s=tile.dataset.section;
-    activeSection=s;
-    renderQuick();
-    openResults(
-      s,
-      s==="ALL"?"Все материалы":
-      s==="FAV"?"Избранное":
-      labels[s]||"Материалы"
-    );
+  const card=event.target.closest("[data-card]");
+  if(card){
+    showCard(card.dataset.card,Boolean(event.target.closest(".thumb")));
     return;
   }
 
-  const tab=e.target.closest("[data-tab]");
-  if(tab){
-    document.querySelectorAll(".nav button").forEach(b=>
-      b.classList.toggle("active",b===tab)
-    );
-
-    const t=tab.dataset.tab;
-
-    if(t==="home"){
-      showHome();
-    }else if(t==="categories"){
-      showHome();
-      $("tiles").scrollIntoView({behavior:"smooth",block:"start"});
-    }else if(t==="search"){
-      openResults(activeSection,"Результаты поиска");
-      $("search").focus();
-    }else if(t==="favorites"){
+  const sectionButton=event.target.closest("[data-section]");
+  if(sectionButton){
+    const section=sectionButton.dataset.section;
+    if(section==="FAV"){
       $("search").value="";
-      openResults("FAV","Избранное");
-    }else if(t==="history"){
-      showHistory();
+      openResults("FAV","Избранное","favorites");
+    }else{
+      openResults(section,labels[section]||"Все материалы");
     }
+    return;
+  }
 
-    renderQuick();
+  const tab=event.target.closest("[data-tab]");
+  if(!tab)return;
+
+  switch(tab.dataset.tab){
+    case "home":
+      showHome();
+      break;
+    case "categories":
+      showHome("categories");
+      $("tiles").scrollIntoView({behavior:"smooth",block:"start"});
+      break;
+    case "search":
+      openResults("ALL","Результаты поиска");
+      $("search").focus();
+      break;
+    case "favorites":
+      $("search").value="";
+      openResults("FAV","Избранное","favorites");
+      break;
+    case "history":
+      $("search").value="";
+      openResults("HISTORY","История просмотров","history");
+      break;
   }
 });
 
 $("search").addEventListener("input",()=>{
-  if(!$("results").classList.contains("hide")){
+  if(!$("results").classList.contains("hide")&&activeSection!=="HISTORY"){
+    resultLimit=pageSize;
     renderResults();
   }else if($("search").value.trim()){
     openResults("ALL","Результаты поиска");
@@ -467,6 +729,11 @@ $("search").addEventListener("input",()=>{
 $("filter").addEventListener("click",()=>{
   $("search").value="";
   openResults("ALL","Все материалы");
+});
+
+$("more").addEventListener("click",()=>{
+  resultLimit+=pageSize;
+  renderResults();
 });
 
 $("close").addEventListener("click",closeCard);
@@ -479,11 +746,99 @@ $("dfav").addEventListener("click",()=>{
   if(currentCard)toggleFav(currentCard.id);
 });
 
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")closeCard();
+const imageViewer=$("image-viewer");
+const imageStage=$("image-stage");
+const viewerImage=$("viewer-image");
+let imageZoom=100;
+let pinch=null;
+
+function setImageZoom(value,fromX,fromY,toX=fromX,toY=fromY){
+  if(!viewerImage.naturalWidth||!imageStage.clientWidth||!imageStage.clientHeight)return;
+  const previous=viewerImage.getBoundingClientRect();
+  const fit=Math.min(imageStage.clientWidth/viewerImage.naturalWidth,
+    imageStage.clientHeight/viewerImage.naturalHeight);
+
+  imageZoom=Math.min(400,Math.max(100,value));
+  viewerImage.style.width=viewerImage.naturalWidth*fit*imageZoom/100+"px";
+  $("image-zoom").value=Math.round(imageZoom);
+  $("zoom-value").textContent=Math.round(imageZoom)+"%";
+
+  if(fromX===undefined||!previous.width||!previous.height)return;
+  const current=viewerImage.getBoundingClientRect();
+  imageStage.scrollLeft+=(fromX-previous.left)*current.width/previous.width+current.left-toX;
+  imageStage.scrollTop+=(fromY-previous.top)*current.height/previous.height+current.top-toY;
+}
+
+function describePinch(touches){
+  const first=touches[0];
+  const second=touches[1];
+  return {x:(first.clientX+second.clientX)/2,y:(first.clientY+second.clientY)/2,
+    distance:Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY)};
+}
+
+function closeImageViewer(){
+  if(!imageViewer.open)return false;
+  imageViewer.close();
+  pinch=null;
+  return true;
+}
+
+function openImageViewer(){
+  if(!currentCard||currentCard.section!=="MEDICINE"||$("open-image").disabled)return;
+  showPhotoViewer($("dimg").src,currentCard.title);
+}
+
+function showPhotoViewer(source,title){
+  if(imageViewer.open)return;
+  $("image-zoom").value=100;
+  $("zoom-value").textContent="100%";
+  viewerImage.style.width="";
+  viewerImage.alt=title;
+  imageViewer.showModal();
+  viewerImage.src=source;
+  setImageZoom(100);
+  imageStage.scrollTo(0,0);
+}
+
+$("open-image").addEventListener("click",openImageViewer);
+viewerImage.addEventListener("load",()=>setImageZoom(100));
+$("image-zoom").addEventListener("input",event=>{
+  const stage=imageStage.getBoundingClientRect();
+  setImageZoom(Number(event.target.value),stage.left+stage.width/2,stage.top+stage.height/2);
+});
+$("close-image").addEventListener("click",closeImageViewer);
+imageViewer.addEventListener("cancel",event=>{
+  event.preventDefault();
+  closeImageViewer();
+});
+imageStage.addEventListener("touchstart",event=>{
+  if(event.touches.length!==2)return;
+  event.preventDefault();
+  pinch=describePinch(event.touches);
+},{passive:false});
+imageStage.addEventListener("touchmove",event=>{
+  if(!pinch||event.touches.length!==2)return;
+  event.preventDefault();
+  const previous=pinch;
+  pinch=describePinch(event.touches);
+  if(previous.distance>0)setImageZoom(imageZoom*pinch.distance/previous.distance,
+    previous.x,previous.y,pinch.x,pinch.y);
+},{passive:false});
+imageStage.addEventListener("touchend",()=>{pinch=null;});
+imageStage.addEventListener("touchcancel",()=>{pinch=null;});
+window.addEventListener("resize",()=>{
+  if(imageViewer.open)setImageZoom(imageZoom);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  if(closeImageViewer())event.preventDefault();
+  else if($("notes-dialog").open){
+    event.preventDefault();
+    $("notes-dialog").close();
+  }else if(!$("pin-dialog").open)closeCard();
 });
 
-loadDatabase();
 </script>
+<script src="notes.js"></script>
 </body>
 </html>
